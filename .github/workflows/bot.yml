@@ -1,0 +1,43 @@
+name: camo-bot
+on:
+  schedule:
+    - cron: "* * * * *"
+  workflow_dispatch:
+    inputs:
+      self_test:
+        description: "Send a self-test message to the owner"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: camo-bot
+  cancel-in-progress: false
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run poll window
+        env:
+          TELEGRAM_BOT_TOKEN: $${{ secrets.TELEGRAM_BOT_TOKEN }}}
+          GOOGLE_API_KEY: $${{ secrets.GOOGLE_API_KEY }}}
+          ALBERT_SYSTEM: $${{ secrets.ALBERT_SYSTEM }}}
+          OWNER_CHAT_ID: $${{ secrets.OWNER_CHAT_ID }}}
+          SELF_TEST: ${{ inputs.self_test && '1' || '0' }}
+          POLL_WINDOW: "50"
+        run: python3 bot.py
+      - name: Commit offset
+        run: |
+          if [ -f offset.txt ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add offset.txt
+            if git diff --cached --quiet; then
+              echo "no offset change"
+            else
+              git commit -m "chore: advance offset"
+              git push
+            fi
+          fi
