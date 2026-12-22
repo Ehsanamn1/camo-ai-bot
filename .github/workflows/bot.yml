@@ -27,6 +27,8 @@ jobs:
             https://api.github.com/repos/Ehsanamn1/camo-ai-bot/actions/workflows/bot.yml/dispatches \
             -d '{"ref":"main","inputs":{"self_test":"false"}}' || echo "seed failed (continuing)"
       - uses: actions/checkout@v4
+      - name: Sync offset from remote (race guard)
+        run: git pull --rebase origin main || true
       - name: Run poll window
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -46,6 +48,7 @@ jobs:
               echo "no offset change"
             else
               git commit -m "chore: advance offset"
-              git push
+              git pull --rebase origin main || true
+              git push || (sleep 3 && git pull --rebase origin main && git push) || echo "push failed (non-fatal)"
             fi
           fi
