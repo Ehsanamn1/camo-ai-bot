@@ -1,7 +1,7 @@
 name: camo-bot
 on:
   schedule:
-    - cron: "* * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
       self_test:
@@ -26,7 +26,7 @@ jobs:
           ALBERT_SYSTEM: ${{ secrets.ALBERT_SYSTEM }}
           OWNER_CHAT_ID: ${{ secrets.OWNER_CHAT_ID }}
           SELF_TEST: ${{ inputs.self_test && '1' || '0' }}
-          POLL_WINDOW: "50"
+          POLL_WINDOW: "280"
         run: python3 bot.py
       - name: Commit offset
         run: |
